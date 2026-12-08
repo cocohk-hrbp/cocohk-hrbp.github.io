@@ -1300,31 +1300,6 @@
   }
 
   /* ---------- 章节导航轨 ---------- */
-  /* ---------- 03 我的思考 · 认知地图 ---------- */
-  function renderThinking() {
-    var map = $("#thinkingMap");
-    if (!map || !D.thinking) return;
-    var nodes = D.thinking.nodes || [];
-    map.innerHTML = nodes
-      .map(function (n) {
-        return (
-          '<article class="think-node">' +
-          '<div class="think-node-top">' +
-          '<span class="think-node-dot" aria-hidden="true"></span>' +
-          '<span class="think-node-index">' + esc(n.index) + "</span>" +
-          "</div>" +
-          '<h3 class="think-node-title">' + esc(n.title) + "</h3>" +
-          '<div class="think-node-layers">' +
-          '<div class="think-layer"><span class="think-layer-k">思考</span><p>' + esc(n.think) + "</p></div>" +
-          '<div class="think-layer think-layer--extend"><span class="think-layer-k">延展</span><p>' + esc(n.extend) + "</p></div>" +
-          '<div class="think-layer think-layer--anchor"><span class="think-layer-k">落回实践</span><p>' + esc(n.anchor) + "</p></div>" +
-          "</div>" +
-          "</article>"
-        );
-      })
-      .join("");
-  }
-
   function renderRail() {
     var rail = $("#chapterRail");
     D.chapters.forEach(function (ch) {
@@ -1354,7 +1329,6 @@
     renderProducts();
     renderTrainingPortfolio();
     renderPerfPortfolio();
-    renderThinking();
     renderHobbyStack();
     renderResume();
     renderContact();
