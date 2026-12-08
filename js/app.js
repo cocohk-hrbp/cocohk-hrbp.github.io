@@ -837,14 +837,14 @@
               '<figure class="hs-cert-set">' +
               '<img class="hs-cert-img hs-cert-img-1" src="' + esc(filled[0].src) +
               '" alt="' + esc(filled[0].alt || media.label || "证书") +
-              '" loading="lazy" decoding="async" /></figure>';
+              '" decoding="async" /></figure>';
           } else if (filled.length > 1) {
             var deck = filled.map(function (im, n) {
               return (
                 '<button type="button" class="hs-deck-card" data-cert-card="' + n +
                 '" aria-label="' + esc(im.label || im.alt || "证书") + '">' +
                 '<img src="' + esc(im.src) + '" alt="' + esc(im.alt || media.label || "证书") +
-                '" loading="lazy" decoding="async" />' +
+                '" decoding="async" />' +
                 '<span class="hs-deck-cap">' + esc(im.label || "") + "</span>" +
                 "</button>"
               );
