@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>惠可｜业务伙伴 · 项目管理 · 组织发展</title>
+<meta name="description" content="惠可的个人作品集：从业务入，AI 为工具，人力资源专业出——以业务伙伴视角串联 HR 在团队和组织中发挥的效用。" />
+<meta name="theme-color" content="#0891B2" />
+<meta property="og:title" content="惠可｜业务伙伴 · 项目管理 · 组织发展" />
+<meta property="og:description" content="从业务入，AI 为工具，人力资源专业出。" />
+<meta property="og:type" content="website" />
+<link rel="icon" href="images/icon-192.png" />
+<link rel="stylesheet" href="css/style.css?v=1207t" />
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+</head>
+<body>
+
+<!-- 滚动进度 -->
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+<!-- 自定义指针 -->
+<div class="cursor" id="cursor" aria-hidden="true">
+  <svg class="cursor-frame" viewBox="0 0 26 26" aria-hidden="true">
+    <path d="M1 9V1H9" />
+    <path d="M17 1H25V9" />
+    <path d="M25 17V25H17" />
+    <path d="M9 25H1V17" />
+  </svg>
+  <span class="cursor-dot"></span>
+</div>
+
+<!-- 顶栏 -->
+<header class="site-header" id="siteHeader">
+  <div class="shell header-inner">
+    <a class="brand" href="#top" aria-label="回到顶部">
+      <span class="brand-mark">HK</span>
+      <span class="brand-text">
+        <strong data-bind="brand.name">惠可</strong>
+        <em data-bind="brand.sub">HRBP ✖ AI</em>
+      </span>
+    </a>
+    <nav class="header-nav" aria-label="主导航">
+      <a href="#capability">AI 产品</a>
+      <a href="#interests">工作之外</a>
+      <a href="#contact" class="nav-cta">联系</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ================= 首屏 ================= -->
+  <section class="hero" id="hero">
+    <div class="hero-fluid" id="heroFluid" aria-hidden="true">
+      <canvas id="heroCanvas"></canvas>
+    </div>
+    <div class="hero-grid-lines" aria-hidden="true"></div>
+
+    <div class="shell hero-inner">
+      <p class="eyebrow" data-bind="hero.eyebrow">BUSINESS PARTNER ｜ PROJECT MANAGEMENT ｜ ORGANIZATION DEVELOPMENT</p>
+      <p class="hero-subline" data-bind="hero.subline">惠可 · 业务伙伴｜项目管理｜组织发展</p>
+
+      <div class="hero-grid">
+        <div class="hero-title-col">
+          <h1 class="hero-title" id="heroTitle"></h1>
+        </div>
+
+        <div class="hero-side">
+          <p class="hero-note" data-bind="hero.sideNote"></p>
+          <div class="hero-meta">
+            <span class="status-dot"></span>
+            <span data-bind="user.status"></span>
+          </div>
+          <div class="hero-actions" id="heroActions"></div>
+        </div>
+      </div>
+
+      <div class="hero-foot">
+        <p class="hero-lede" data-bind="user.lede"></p>
+        <a class="scroll-hint" href="#about">
+          <span>向下读</span>
+          <svg width="14" height="26" viewBox="0 0 14 26" fill="none" aria-hidden="true">
+            <path d="M7 0v22M1 16l6 6 6-6" stroke="currentColor" stroke-width="1.2"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 01 关于我 ================= -->
+  <section class="section paths" id="about">
+    <div class="shell">
+      <div class="section-head paths-head">
+        <span class="section-index">01</span>
+        <div class="paths-head-row">
+          <h2 class="section-title" data-bind="about.heading">看看我能做什么。</h2>
+        </div>
+      </div>
+
+      <div class="paths-grid" id="pathCards"></div>
+    </div>
+  </section>
+
+  <!-- ================= 02 AI 产品 ================= -->
+  <section class="section section--soft products" id="capability">
+    <div class="shell">
+      <header class="prod-head">
+        <div class="prod-head-copy">
+          <p class="prod-eyebrow">
+            <span class="prod-num">02</span>
+            <span data-bind="products.eyebrow">AI ENABLEMENT · PROOF OF WORK</span>
+          </p>
+          <h2 class="prod-title" id="prodTitle"></h2>
+          <p class="prod-sub" data-bind="products.sub">三件真在跑的东西。</p>
+        </div>
+        <div class="prod-arrows">
+          <button class="prod-arrow" id="prodPrev" type="button" aria-label="上一个产品">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" /></svg>
+          </button>
+          <button class="prod-arrow" id="prodNext" type="button" aria-label="下一个产品">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" /></svg>
+          </button>
+        </div>
+      </header>
+    </div>
+
+    <div class="prod-rail" id="prodRail" tabindex="0" aria-label="AI 产品列表，自动循环展示，可拖动、横滑或用方向键查看">
+      <div class="prod-track" id="prodTrack"></div>
+    </div>
+
+    <p class="prod-hint" id="prodHint">
+      <span class="prod-hint-dot" aria-hidden="true"></span>
+      <span id="prodHintText">自动循环 · 悬停暂停 · 可拖动 / 横滑或用方向键查看</span>
+      <span class="prod-count" id="prodCount" aria-hidden="true">01 / 03</span>
+    </p>
+  </section>
+
+  <!-- ================= 02A 绩效管理助手 · 精读作品集 ================= -->
+  <section class="section training-portfolio" id="perf-portfolio">
+    <div class="shell">
+      <div class="tp-project">
+      <header class="tp-head">
+        <div class="tp-head-main">
+          <p class="tp-eyebrow" id="pfEyebrow"></p>
+          <h2 class="tp-title" id="pfTitle"></h2>
+        </div>
+        <p class="tp-note" id="pfNote"></p>
+      </header>
+
+      <div class="tp-automation" id="pfAutomation" aria-label="自动化流程亮点"></div>
+
+      <div class="tp-showcase">
+        <div class="tp-gallery tp-panel">
+          <div class="tp-viewer" id="pfViewer" aria-label="产品界面图集，移动鼠标可放大">
+            <span class="tp-viewer-badge"><i></i><span id="pfViewerLabel"></span></span>
+            <img id="pfMainShot" src="" alt="" draggable="false">
+            <span class="tp-lens" id="pfLens" aria-hidden="true"></span>
+            <span class="tp-viewer-help" id="pfViewerHelp">移动鼠标放大 · 点击固定</span>
+          </div>
+          <div class="tp-thumbs-row">
+            <button class="tp-thumbs-arrow" id="pfThumbPrev" type="button" aria-label="上一张界面">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" /></svg>
+            </button>
+            <div class="tp-thumbs" id="pfThumbs" role="tablist" aria-label="产品界面"></div>
+            <button class="tp-thumbs-arrow" id="pfThumbNext" type="button" aria-label="下一张界面">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" /></svg>
+            </button>
+          </div>
+          <div class="tp-focus-row" id="pfFocusRow" aria-label="重点放大"></div>
+        </div>
+        <aside class="tp-story tp-panel" id="pfStory"></aside>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 02B 公司内训平台 · 精读作品集 ================= -->
+  <section class="section training-portfolio" id="training-portfolio">
+    <div class="shell">
+      <div class="tp-project">
+      <header class="tp-head">
+        <div class="tp-head-main">
+          <p class="tp-eyebrow" id="tpEyebrow"></p>
+          <h2 class="tp-title" id="tpTitle"></h2>
+        </div>
+        <p class="tp-note" id="tpNote"></p>
+      </header>
+
+      <div class="tp-showcase">
+        <div class="tp-gallery tp-panel">
+          <div class="tp-viewer" id="tpViewer" aria-label="产品界面图集，移动鼠标可放大">
+            <span class="tp-viewer-badge"><i></i><span id="tpViewerLabel"></span></span>
+            <img id="tpMainShot" src="" alt="" draggable="false">
+            <span class="tp-lens" id="tpLens" aria-hidden="true"></span>
+            <span class="tp-viewer-help" id="tpViewerHelp">移动鼠标放大 · 点击固定</span>
+          </div>
+          <div class="tp-thumbs-row">
+            <button class="tp-thumbs-arrow" id="tpThumbPrev" type="button" aria-label="上一张界面">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" /></svg>
+            </button>
+            <div class="tp-thumbs" id="tpThumbs" role="tablist" aria-label="产品界面"></div>
+            <button class="tp-thumbs-arrow" id="tpThumbNext" type="button" aria-label="下一张界面">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" /></svg>
+            </button>
+          </div>
+          <div class="tp-focus-row" id="tpFocusRow" aria-label="重点放大"></div>
+        </div>
+        <aside class="tp-story tp-panel" id="tpStory"></aside>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 03 我的思考 · 认知地图 ================= -->
+  <section class="section thinking-section" id="thinking">
+    <div class="shell">
+      <div class="section-head thinking-head">
+        <span class="section-index">03</span>
+        <p class="eyebrow thinking-eyebrow" data-bind="thinking.eyebrow"></p>
+        <h2 class="section-title" data-bind="thinking.heading"></h2>
+        <p class="thinking-lede" data-bind="thinking.lede"></p>
+        <p class="thinking-premise" data-bind="thinking.premise"></p>
+      </div>
+
+      <p class="thinking-map-label" data-bind="thinking.mapLabel"></p>
+      <div class="thinking-map" id="thinkingMap"></div>
+    </div>
+  </section>
+
+  <!-- ================= 04 工作之外 · 堆叠卡片 ================= -->
+  <section class="section hs-section" id="interests">
+    <div class="shell">
+      <div class="hs-heading">
+        <div>
+          <span class="section-index">04</span>
+          <p class="eyebrow hs-eyebrow" data-bind="hobbyStack.eyebrow"></p>
+          <h2 class="section-title hs-title" id="hsTitle"></h2>
+        </div>
+        <p class="hs-note" data-bind="hobbyStack.note"></p>
+      </div>
+
+      <div class="hs-list" id="hobbyStackList"></div>
+    </div>
+  </section>
+
+  <!-- ================= 05 履历 ================= -->
+  <section class="section section--soft" id="resume">
+    <div class="shell">
+      <div class="section-head">
+        <span class="section-index">05</span>
+        <h2 class="section-title">履历与能力刻度</h2>
+        <p class="section-sub" data-bind="resume.summary"></p>
+      </div>
+
+      <div class="resume-grid">
+        <div class="timeline" id="timeline"></div>
+        <div class="resume-side">
+          <div class="skill-list" id="skillList"></div>
+          <div class="edu-block" id="eduBlock"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 06 联系 · 悬挂工卡 ================= -->
+  <section class="contact-finale" id="contact">
+    <div class="shell contact-finale-grid">
+      <div class="finale-copy">
+        <span class="section-index">06</span>
+        <p class="eyebrow" data-bind="contact.eyebrow">LAST FRAME · CONTACT</p>
+        <h2 class="finale-heading" data-bind="contact.heading"></h2>
+      </div>
+      <div class="finale-scene" aria-label="惠可的悬挂式个人名片">
+        <div class="finale-outline" aria-hidden="true"></div>
+        <div class="lanyard-rig" id="lanyardRig">
+          <div class="lanyard-pendulum">
+            <div class="lanyard-strap" aria-hidden="true"></div>
+            <div class="lanyard-clip" aria-hidden="true"><i></i></div>
+            <article class="id-card" id="idCard" aria-label="惠可的联系名片，可拖动查看动效"></article>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 能力标签掉落区 -->
+    <div class="shell contact-skill-field" id="skillField">
+      <div class="contact-skill-heading">
+        <div>
+          <p class="eyebrow" data-bind="contactSkills.eyebrow">CAPABILITY TAGS · PICK ONE UP</p>
+          <h3 class="skill-title" data-bind="contactSkills.heading"></h3>
+        </div>
+        <p class="skill-instruction">
+          <span class="skill-instruction-desktop" data-bind="contactSkills.instruction"></span>
+          <span class="skill-instruction-mobile" data-bind="contactSkills.instructionMobile"></span>
+        </p>
+      </div>
+      <div class="falling-skill-stage" id="skillStage" data-physics-behavior="drop-drag-reset" data-physics-state="static" aria-label="可拖动的能力标签区">
+        <ul class="falling-skill-layer" id="skillLayer"></ul>
+        <span class="falling-skill-floor-label" aria-hidden="true">DROP · DRAG · RESET</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="shell footer-inner">
+    <span data-bind="footer.line"></span>
+    <span class="footer-build" data-bind="footer.builtWith"></span>
+  </div>
+</footer>
+
+<!-- 章节导航轨 -->
+<aside class="chapter-rail" id="chapterRail" aria-label="章节导航"></aside>
+
+<!-- 回到顶部 -->
+<button class="back-to-top" id="backToTop" type="button" aria-label="回到顶部" title="回到顶部">
+  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M12 20V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <span>顶部</span>
+</button>
+
+<script src="js/vendor/matter.min.js"></script>
+<script src="js/data.js?v=1207t"></script>
+<script src="js/reveal.js?v=1207t"></script>
+<script src="js/app.js?v=1207t"></script>
+<script src="js/hero.js?v=1207t"></script>
+<script src="js/tags-physics.js?v=1207t"></script>
+</body>
+</html>

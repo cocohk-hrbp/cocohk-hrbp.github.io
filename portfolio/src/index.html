@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>公司内训平台 · 精读作品集</title>
+<style>
+  :root{
+    --paper:#FCFCFA;
+    --white:#FFFFFF;
+    --ink:#14181A;
+    --ink-2:#3D4446;
+    --muted:#6B7376;
+    --muted-2:#8E9699;
+    --line:#E3E6E4;
+    --accent:#0891B2;
+    --accent-soft:#E8F5F8;
+    --dark:#07232A;
+    --font:"PingFang SC","Hiragino Sans GB","Source Han Sans SC","Microsoft YaHei",sans-serif;
+    --mono:"SF Mono",SFMono-Regular,Menlo,"JetBrains Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--font);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  a{color:inherit;}
+  button{font:inherit;}
+
+  /* ---------- 屏幕版 ---------- */
+  .app{
+    min-height:100vh;
+    padding:28px clamp(22px,4vw,64px) 40px;
+    display:flex;
+    flex-direction:column;
+  }
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+    padding-bottom:18px;
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:600;}
+  .brand i{width:7px;height:7px;background:var(--accent);border-radius:50%;display:block;}
+  .brand span{color:var(--muted);font-weight:400;}
+  .top-actions{display:flex;align-items:center;gap:16px;}
+  .case-id{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--muted-2);}
+  .print-btn{
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--ink-2);
+    padding:8px 12px;
+    border-radius:999px;
+    font-size:11px;
+    cursor:pointer;
+    transition:border-color .2s,color .2s,background .2s;
+  }
+  .print-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);}
+
+  .hero-head{
+    display:grid;
+    grid-template-columns:minmax(0,1.45fr) minmax(280px,.55fr);
+    gap:40px;
+    align-items:end;
+    padding:clamp(30px,5vh,58px) 0 clamp(24px,4vh,42px);
+  }
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.2em;
+    color:var(--accent);
+    text-transform:uppercase;
+  }
+  .hero-head h1{
+    margin-top:13px;
+    font-size:clamp(36px,4.6vw,68px);
+    line-height:1.08;
+    letter-spacing:-.045em;
+    font-weight:600;
+  }
+  .hero-head h1 span{color:var(--accent);}
+  .hero-note{
+    justify-self:end;
+    max-width:320px;
+    font-size:13px;
+    line-height:1.85;
+    color:var(--muted);
+  }
+  .hero-note b{color:var(--ink);font-weight:500;}
+
+  .showcase{
+    display:grid;
+    grid-template-columns:minmax(0,1.62fr) minmax(320px,.78fr);
+    gap:clamp(24px,3.2vw,52px);
+    align-items:start;
+    flex:1;
+  }
+
+  /* 左：图集 */
+  .gallery{min-width:0;}
+  .viewer{
+    position:relative;
+    overflow:hidden;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:#fff;
+    box-shadow:0 24px 60px -42px rgba(7,35,42,.55);
+    aspect-ratio:16/10;
+    cursor:crosshair;
+    isolation:isolate;
+  }
+  .viewer img{
+    width:100%;height:100%;object-fit:contain;display:block;
+    user-select:none;-webkit-user-drag:none;
+  }
+  .viewer::after{
+    content:"";
+    position:absolute;inset:0;
+    border-radius:7px;
+    box-shadow:inset 0 0 0 1px rgba(7,35,42,.04);
+    pointer-events:none;
+  }
+  .viewer-badge{
+    position:absolute;left:14px;top:14px;z-index:3;
+    display:flex;align-items:center;gap:7px;
+    padding:7px 10px;
+    border:1px solid rgba(255,255,255,.7);
+    border-radius:999px;
+    background:rgba(252,252,250,.86);
+    backdrop-filter:blur(10px);
+    font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--ink-2);
+    pointer-events:none;
+  }
+  .viewer-badge i{width:6px;height:6px;border-radius:50%;background:var(--accent);}
+  .viewer-help{
+    position:absolute;right:14px;bottom:14px;z-index:3;
+    padding:7px 10px;border-radius:999px;
+    background:rgba(7,35,42,.78);color:#EAF6F8;
+    font-size:10px;letter-spacing:.02em;
+    pointer-events:none;
+    opacity:.92;
+  }
+  .lens{
+    position:absolute;z-index:4;
+    width:156px;height:156px;
+    border:1.5px solid var(--accent);
+    border-radius:50%;
+    box-shadow:0 14px 34px rgba(7,35,42,.24),inset 0 0 0 3px rgba(255,255,255,.86);
+    background-repeat:no-repeat;
+    background-color:#fff;
+    pointer-events:none;
+    opacity:0;
+    transform:scale(.88);
+    transition:opacity .16s ease,transform .16s ease;
+  }
+  .lens.is-visible{opacity:1;transform:scale(1);}
+  .lens::after{
+    content:"2×";
+    position:absolute;right:8px;bottom:7px;
+    padding:3px 6px;border-radius:999px;
+    background:var(--accent);color:#fff;
+    font-family:var(--mono);font-size:9px;letter-spacing:.06em;
+  }
+
+  .thumbs{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px;
+    margin-top:14px;
+  }
+  .thumb{
+    text-align:left;
+    border:1px solid var(--line);
+    background:transparent;
+    border-radius:6px;
+    padding:7px;
+    cursor:pointer;
+    color:var(--muted);
+    transition:border-color .2s,background .2s,color .2s,transform .2s;
+  }
+  .thumb:hover{transform:translateY(-2px);border-color:#B9D9DF;color:var(--ink);}
+  .thumb.is-active{border-color:var(--accent);background:var(--accent-soft);color:var(--ink);}
+  .thumb img{
+    display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top center;
+    border-radius:3px;background:#fff;
+  }
+  .thumb .t{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:9px 3px 2px;
+    font-size:11px;
+  }
+  .thumb .t em{font-family:var(--mono);font-style:normal;font-size:9px;color:var(--accent);}
+
+  .focus-row{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    margin-top:16px;
+  }
+  .focus-label{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--muted-2);margin-right:2px;}
+  .focus-chip{
+    border:1px solid var(--line);background:transparent;color:var(--ink-2);
+    border-radius:999px;padding:7px 11px;font-size:10.5px;cursor:pointer;
+    transition:all .2s;
+  }
+  .focus-chip:hover,.focus-chip.is-active{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);}
+
+  /* 右：只说三件事 */
+  .story{
+    border-top:1px solid var(--ink);
+    padding-top:18px;
+  }
+  .story-block{padding:22px 0 24px;border-bottom:1px solid var(--line);}
+  .story-block:first-of-type{padding-top:0;}
+  .story-block:last-of-type{border-bottom:none;padding-bottom:0;}
+  .story-kicker{display:flex;align-items:baseline;gap:12px;margin-bottom:12px;}
+  .story-kicker .n{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--accent);}
+  .story-kicker h2{font-size:clamp(19px,1.7vw,25px);line-height:1.3;letter-spacing:-.025em;font-weight:600;}
+  .story-block p{font-size:13px;line-height:1.95;color:var(--ink-2);}
+  .story-block p b{font-weight:600;color:var(--ink);}
+  .role-line{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px;}
+  .role-line span{
+    font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;padding:5px 8px;
+  }
+  .demo-link{
+    display:inline-flex;align-items:center;justify-content:space-between;gap:24px;
+    margin-top:16px;padding:12px 15px;
+    border:1px solid var(--accent);border-radius:5px;
+    color:var(--accent);text-decoration:none;
+    font-size:12px;font-weight:500;
+    transition:background .2s,color .2s,transform .2s;
+  }
+  .demo-link:hover{background:var(--accent);color:#fff;transform:translateY(-1px);}
+  .demo-link svg{width:13px;height:13px;}
+  .demo-note{margin-top:9px;font-size:10.5px;color:var(--muted-2);}
+
+  .footer{
+    display:flex;justify-content:space-between;gap:20px;
+    margin-top:clamp(28px,5vh,56px);padding-top:16px;border-top:1px solid var(--line);
+    font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--muted-2);
+  }
+
+  /* ---------- 打印版：三页，左图右文 ---------- */
+  .print-doc{display:none;}
+  @page{size:A4 landscape;margin:0;}
+  @media print{
+    html,body{background:#fff;}
+    .app{display:none!important;}
+    .print-doc{display:block!important;}
+    .print-page{
+      width:297mm;height:210mm;
+      padding:15mm 16mm 13mm;
+      background:var(--paper);
+      position:relative;
+      overflow:hidden;
+      break-after:page;
+      page-break-after:always;
+      display:flex;flex-direction:column;
+    }
+    .print-page:last-child{break-after:auto;page-break-after:auto;}
+    .print-head{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:5mm;border-bottom:1px solid var(--line);}
+    .print-brand{font-size:10px;font-weight:600;}
+    .print-brand span{color:var(--accent);}
+    .print-id{font-family:var(--mono);font-size:8px;letter-spacing:.18em;color:var(--muted-2);}
+    .print-title{margin-top:8mm;display:flex;justify-content:space-between;align-items:end;gap:10mm;}
+    .print-title h1{font-size:30px;line-height:1.1;letter-spacing:-.04em;font-weight:600;}
+    .print-title p{font-size:10px;line-height:1.7;color:var(--muted);max-width:80mm;text-align:right;}
+    .print-grid{
+      display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,.78fr);
+      gap:11mm;align-items:start;margin-top:8mm;flex:1;
+    }
+    .print-visual{position:relative;min-width:0;}
+    .print-shot{border:1px solid var(--line);border-radius:5px;overflow:hidden;background:#fff;}
+    .print-shot img{display:block;width:100%;height:auto;}
+    .print-zoom{
+      position:absolute;right:-5mm;bottom:-9mm;width:62mm;
+      border:2px solid var(--paper);border-radius:5px;overflow:hidden;
+      box-shadow:0 10px 30px rgba(7,35,42,.22);background:#fff;
+    }
+    .print-zoom img{display:block;width:100%;height:auto;}
+    .print-zoom span{
+      position:absolute;left:7px;top:7px;
+      background:var(--accent);color:#fff;border-radius:999px;
+      font-family:var(--mono);font-size:7px;letter-spacing:.08em;padding:3px 6px;
+    }
+    .print-copy{border-top:1px solid var(--ink);padding-top:5mm;}
+    .print-copy .n{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--accent);}
+    .print-copy h2{font-size:21px;line-height:1.25;letter-spacing:-.025em;margin:3mm 0 4mm;font-weight:600;}
+    .print-copy p{font-size:11px;line-height:1.95;color:var(--ink-2);}
+    .print-copy .demo{
+      display:block;margin-top:6mm;padding:4mm 4.5mm;border:1px solid var(--accent);border-radius:4px;
+      color:var(--accent);text-decoration:none;font-size:10px;font-weight:600;
+    }
+    .print-copy .small{margin-top:3mm;font-size:8.5px;color:var(--muted-2);}
+    .print-foot{
+      position:absolute;left:16mm;right:16mm;bottom:8mm;
+      display:flex;justify-content:space-between;
+      font-family:var(--mono);font-size:7.5px;letter-spacing:.14em;color:var(--muted-2);
+    }
+  }
+</style>
+</head>
+<body>
+
+<main class="app">
+  <header class="topbar">
+    <div class="brand"><i></i>惠可 <span>/ HRBP · AI 实践</span></div>
+    <div class="top-actions">
+      <span class="case-id">CASE 03 · INTERNAL TRAINING</span>
+      <button class="print-btn" type="button" onclick="window.print()">导出 PDF</button>
+    </div>
+  </header>
+
+  <section class="hero-head">
+    <div>
+      <div class="eyebrow">公司内训平台 · 精读作品集</div>
+      <h1>把分散的培训管理，<br>收进<span>一个工作台。</span></h1>
+    </div>
+    <p class="hero-note"><b>Codex × 飞书妙搭</b><br>从需求提交到学习进度，让管理员、HR 和员工在同一个入口各看所需。</p>
+  </section>
+
+  <section class="showcase">
+    <div class="gallery">
+      <div class="viewer" id="viewer" aria-label="产品界面图集，移动鼠标可放大">
+        <div class="viewer-badge"><i></i><span id="viewerLabel">课程管理</span></div>
+        <img id="mainShot" src="../img/course.jpg" alt="课程管理界面" draggable="false">
+        <div class="lens" id="lens" aria-hidden="true"></div>
+        <div class="viewer-help" id="viewerHelp">移动鼠标放大 · 点击固定</div>
+      </div>
+
+      <div class="thumbs" role="tablist" aria-label="产品界面">
+        <button class="thumb is-active" type="button" role="tab" aria-selected="true" data-index="0" data-focus-x="0.56" data-focus-y="0.55">
+          <img src="../img/course.jpg" alt="课程管理缩略图" draggable="false">
+          <span class="t"><span>课程管理</span><em>01</em></span>
+        </button>
+        <button class="thumb" type="button" role="tab" aria-selected="false" data-index="1" data-focus-x="0.67" data-focus-y="0.73">
+          <img src="../img/task.jpg" alt="培训任务缩略图" draggable="false">
+          <span class="t"><span>培训任务</span><em>02</em></span>
+        </button>
+        <button class="thumb" type="button" role="tab" aria-selected="false" data-index="2" data-focus-x="0.55" data-focus-y="0.66">
+          <img src="../img/progress.jpg" alt="学习进度缩略图" draggable="false">
+          <span class="t"><span>学习进度</span><em>03</em></span>
+        </button>
+      </div>
+
+      <div class="focus-row" aria-label="重点放大">
+        <span class="focus-label">FOCUS</span>
+        <button class="focus-chip is-active" type="button" data-index="0">看课程体系</button>
+        <button class="focus-chip" type="button" data-index="1">看签到情况</button>
+        <button class="focus-chip" type="button" data-index="2">看学习进度</button>
+      </div>
+    </div>
+
+    <aside class="story">
+      <section class="story-block">
+        <div class="story-kicker"><span class="n">01</span><h2>为什么做</h2></div>
+        <p>企业培训管理分散、难追踪。课程课件、会议回放、测验和签到往往分布在多个工具中；新员工不知道该学什么，管理员难以统一配置权限并跟进完成情况，HR 提交的培训需求也缺少从评估到落地的闭环。</p>
+      </section>
+
+      <section class="story-block">
+        <div class="story-kicker"><span class="n">02</span><h2>我做了什么</h2></div>
+        <p><b>“需求提交—培训安排—课程学习—测验完成—进度追踪”</b>整合到一个平台。</p>
+        <div class="role-line"><span>需求定义</span><span>产品设计</span><span>落地搭建</span></div>
+      </section>
+
+      <section class="story-block">
+        <div class="story-kicker"><span class="n">03</span><h2>体验 Demo</h2></div>
+        <p>直接打开内训平台，查看课程、签到和学习进度。</p>
+        <a class="demo-link" href="https://u94ps21pcz.feishuapp.com/app/app_17duxrm1bsv" target="_blank" rel="noopener">
+          <span>打开内训平台</span>
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9L9 3M9 3H4M9 3v5" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
+        </a>
+        <div class="demo-note">飞书登录后可查看 · 链接需组织权限</div>
+      </section>
+    </aside>
+  </section>
+
+  <footer class="footer"><span>惠可 · 公司内训平台</span><span>HRBP / ORGANIZATION &amp; TALENT</span></footer>
+</main>
+
+<!-- 打印版：屏幕隐藏，导出 PDF 时显示 -->
+<div class="print-doc" aria-hidden="true">
+  <section class="print-page">
+    <div class="print-head"><div class="print-brand">惠可 <span>/</span> HRBP · AI 实践</div><div class="print-id">CASE 03 · INTERNAL TRAINING</div></div>
+    <div class="print-title"><h1>公司内训平台</h1><p>把分散的培训管理，收进一个工作台。</p></div>
+    <div class="print-grid">
+      <div class="print-visual">
+        <div class="print-shot"><img src="../img/course.jpg" alt="课程管理"></div>
+        <div class="print-zoom"><img src="../img/course-zoom.jpg" alt="课程管理重点放大"><span>2× 重点</span></div>
+      </div>
+      <div class="print-copy">
+        <div class="n">01 / WHY</div>
+        <h2>为什么做</h2>
+        <p>企业培训管理分散、难追踪。课程课件、会议回放、测验和签到往往分布在多个工具中；新员工不知道该学什么，管理员难以统一配置权限并跟进完成情况，HR 提交的培训需求也缺少从评估到落地的闭环。</p>
+      </div>
+    </div>
+    <div class="print-foot"><span>公司内训平台 · 精读作品集</span><span>01 / 03</span></div>
+  </section>
+
+  <section class="print-page">
+    <div class="print-head"><div class="print-brand">惠可 <span>/</span> HRBP · AI 实践</div><div class="print-id">CASE 03 · INTERNAL TRAINING</div></div>
+    <div class="print-title"><h1>我做了什么</h1><p>一个入口，承接从需求到进度的完整流程。</p></div>
+    <div class="print-grid">
+      <div class="print-visual">
+        <div class="print-shot"><img src="../img/task.jpg" alt="培训任务"></div>
+        <div class="print-zoom"><img src="../img/task-zoom.jpg" alt="培训任务重点放大"><span>2× 重点</span></div>
+      </div>
+      <div class="print-copy">
+        <div class="n">02 / WHAT</div>
+        <h2>我做了什么</h2>
+        <p>“需求提交—培训安排—课程学习—测验完成—进度追踪”整合到一个平台。</p>
+        <a class="demo" href="https://u94ps21pcz.feishuapp.com/app/app_17duxrm1bsv">打开内训平台 →</a>
+        <div class="small">飞书登录后可查看 · 链接需组织权限</div>
+      </div>
+    </div>
+    <div class="print-foot"><span>公司内训平台 · 精读作品集</span><span>02 / 03</span></div>
+  </section>
+
+  <section class="print-page">
+    <div class="print-head"><div class="print-brand">惠可 <span>/</span> HRBP · AI 实践</div><div class="print-id">CASE 03 · INTERNAL TRAINING</div></div>
+    <div class="print-title"><h1>体验 Demo</h1><p>课程、签到、作业与进度，都可以直接点开查看。</p></div>
+    <div class="print-grid">
+      <div class="print-visual">
+        <div class="print-shot"><img src="../img/progress.jpg" alt="学习进度"></div>
+        <div class="print-zoom"><img src="../img/progress-zoom.jpg" alt="学习进度重点放大"><span>2× 重点</span></div>
+      </div>
+      <div class="print-copy">
+        <div class="n">03 / DEMO</div>
+        <h2>体验 Demo</h2>
+        <p>直接打开内训平台，查看课程、签到和学习进度。</p>
+        <a class="demo" href="https://u94ps21pcz.feishuapp.com/app/app_17duxrm1bsv">打开内训平台 →</a>
+        <div class="small">飞书登录后可查看 · 链接需组织权限</div>
+      </div>
+    </div>
+    <div class="print-foot"><span>公司内训平台 · 精读作品集</span><span>03 / 03</span></div>
+  </section>
+</div>
+
+<script>
+(function(){
+  var shots = [
+    { src:"../img/course.jpg", label:"课程管理", alt:"课程管理界面" },
+    { src:"../img/task.jpg", label:"培训任务", alt:"培训任务界面" },
+    { src:"../img/progress.jpg", label:"学习进度", alt:"学习进度界面" }
+  ];
+  var viewer = document.getElementById("viewer");
+  var img = document.getElementById("mainShot");
+  var lens = document.getElementById("lens");
+  var label = document.getElementById("viewerLabel");
+  var help = document.getElementById("viewerHelp");
+  var thumbs = Array.prototype.slice.call(document.querySelectorAll(".thumb"));
+  var chips = Array.prototype.slice.call(document.querySelectorAll(".focus-chip"));
+  var current = 0;
+  var pinned = false;
+  var lastPoint = { x:.56, y:.55 };
+  var lensSize = 156;
+  var zoom = 2.25;
+
+  function placeLens(nx, ny, show){
+    var rect = img.getBoundingClientRect();
+    var x = Math.max(0, Math.min(1, nx)) * rect.width;
+    var y = Math.max(0, Math.min(1, ny)) * rect.height;
+    var left = Math.max(4, Math.min(rect.width - lensSize - 4, x - lensSize / 2));
+    var top = Math.max(4, Math.min(rect.height - lensSize - 4, y - lensSize / 2));
+    lens.style.left = left + "px";
+    lens.style.top = top + "px";
+    lens.style.backgroundImage = 'url("' + img.src + '")';
+    lens.style.backgroundSize = (rect.width * zoom) + "px " + (rect.height * zoom) + "px";
+    lens.style.backgroundPosition = (-(x * zoom - lensSize / 2)) + "px " + (-(y * zoom - lensSize / 2)) + "px";
+    if(show) lens.classList.add("is-visible");
+  }
+
+  function pointFromEvent(e){
+    var rect = img.getBoundingClientRect();
+    return { x:(e.clientX - rect.left) / rect.width, y:(e.clientY - rect.top) / rect.height };
+  }
+
+  function setShot(index, focus){
+    current = index;
+    var shot = shots[index];
+    img.src = shot.src;
+    img.alt = shot.alt;
+    label.textContent = shot.label;
+    thumbs.forEach(function(t,i){
+      t.classList.toggle("is-active", i === index);
+      t.setAttribute("aria-selected", i === index ? "true" : "false");
+    });
+    chips.forEach(function(c,i){ c.classList.toggle("is-active", i === index); });
+    var f = focus || { x:parseFloat(thumbs[index].dataset.focusX), y:parseFloat(thumbs[index].dataset.focusY) };
+    lastPoint = f;
+    img.onload = function(){ placeLens(f.x, f.y, true); };
+    if(img.complete) placeLens(f.x, f.y, true);
+  }
+
+  thumbs.forEach(function(t){
+    t.addEventListener("click", function(){ setShot(parseInt(t.dataset.index,10)); });
+  });
+  chips.forEach(function(c){
+    c.addEventListener("click", function(){ setShot(parseInt(c.dataset.index,10)); });
+  });
+
+  viewer.addEventListener("pointermove", function(e){
+    if(e.pointerType === "touch") return;
+    var p = pointFromEvent(e);
+    lastPoint = p;
+    placeLens(p.x, p.y, true);
+  });
+  viewer.addEventListener("pointerleave", function(){
+    if(!pinned) lens.classList.remove("is-visible");
+  });
+  viewer.addEventListener("click", function(e){
+    if(e.pointerType === "touch" || !window.matchMedia("(hover: none)").matches){
+      var p = pointFromEvent(e);
+      lastPoint = p;
+      pinned = !pinned;
+      placeLens(p.x, p.y, true);
+      help.textContent = pinned ? "已固定 · 再点一次取消" : "移动鼠标放大 · 点击固定";
+      if(!pinned) lens.classList.remove("is-visible");
+    }
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "ArrowRight"){ setShot((current + 1) % shots.length); }
+    if(e.key === "ArrowLeft"){ setShot((current - 1 + shots.length) % shots.length); }
+    if(e.key === "Escape"){ pinned = false; lens.classList.remove("is-visible"); help.textContent = "移动鼠标放大 · 点击固定"; }
+  });
+  window.addEventListener("resize", function(){ placeLens(lastPoint.x, lastPoint.y, pinned); });
+  setShot(0, { x:.56, y:.55 });
+})();
+</script>
+</body>
+</html>
