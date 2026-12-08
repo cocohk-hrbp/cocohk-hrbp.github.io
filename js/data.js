@@ -285,7 +285,12 @@ const AppData = {
         description: "日语 · 英语 · 韩语，把碎片时间用成日常。",
         detail: "日语 · 英语 · 韩语",
         tone: "hs-blue",
-        media: { kind: "video", src: "", poster: "", label: "语言视频" },
+        media: {
+          kind: "video",
+          src: "videos/language-practice.mp4",
+          poster: "images/language-poster.jpg",
+          label: "语言练习视频"
+        },
         link: { label: "点击观看", href: "" }
       },
       {
